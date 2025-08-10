@@ -1,0 +1,7 @@
+<ng-container *ngIf="!isLoggedIn; else profileTemplate">
+  <app-login />
+</ng-container>
+
+<ng-template #profileTemplate>
+<h1>Welcome {{userData.sub}}</h1>
+</ng-template>

@@ -1,0 +1,50 @@
+<div *ngIf="isAuthorized; else denied">
+  <div class="container mt-5">
+    <div class="text-center mb-5">
+      <i class="bi bi-person-lock fs-1 text-gradient-primary mb-3"></i>
+      <h2 class="fw-bold display-6">Admin Panel</h2>
+    </div>
+
+    <div class="row justify-content-center">
+      <div class="col-md-3 mb-4">
+        <div class="card border-0 shadow-lg text-center card-hover">
+          <div class="card-body py-4">
+            <i class="bi bi-building fs-2 text-success mb-3"></i>
+            <h5 class="card-title fw-semibold">Hotels</h5>
+            <p class="fs-4 text-dark mb-0">{{ hotels.length }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3 mb-4">
+        <div class="card border-0 shadow-lg text-center card-hover">
+          <div class="card-body py-4">
+            <i class="bi bi-bar-chart-line-fill fs-2 text-info mb-3"></i>
+            <h5 class="card-title fw-semibold">Managers</h5>
+            <p class="fs-4 text-dark mb-0">{{ managers.length }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3 mb-4">
+        <div class="card border-0 shadow-lg text-center card-hover">
+          <div class="card-body py-4">
+            <i class="bi bi-gear-fill fs-2 text-warning mb-3"></i>
+            <h5 class="card-title fw-semibold">Users</h5>
+            <p class="fs-4 text-dark mb-0">{{ users.length }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #denied>
+  <div class="container mt-5">
+    <div class="text-center text-danger">
+      <i class="bi bi-x-circle-fill fs-1 mb-2"></i>
+      <h4 class="fw-bold">Access Denied</h4>
+      <p class="text-muted">You are not authorized to view this page.</p>
+    </div>
+  </div>
+</ng-template>

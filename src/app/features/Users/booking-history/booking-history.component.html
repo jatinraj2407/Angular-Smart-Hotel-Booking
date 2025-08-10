@@ -1,0 +1,254 @@
+<div class="booking-history-container">
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-icon">
+        <i class="fas fa-history"></i>
+      </div>
+      <div class="header-text">
+        <h1>Booking History</h1>
+        <p>Track your past and upcoming reservations</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-wrapper">
+    <!-- Filters and Search -->
+    <div class="filters-section" *ngIf="bookings.length > 0">
+      <div class="search-filter">
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input
+            type="text"
+            placeholder="Search by booking ID or room..."
+            [(ngModel)]="searchTerm"
+            (input)="onSearchChange()"
+            class="search-input">
+        </div>
+
+        <div class="filter-group">
+          <select [(ngModel)]="statusFilter" (change)="onFilterChange()" class="filter-select">
+            <option value="">All Status</option>
+            <option value="BOOKED">Booked</option>
+            <option value="PENDING">Pending</option>
+            <option value="CANCELLED">Cancelled</option>
+          </select>
+
+          <select [(ngModel)]="sortBy" (change)="onSortChange()" class="filter-select">
+            <option value="date-desc">Latest First</option>
+            <option value="date-asc">Oldest First</option>
+            <option value="status">By Status</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- <div class="results-info">
+        <span class="results-count">
+          Showing {{ getDisplayedBookings().length }} of {{ filteredBookings.length }} bookings
+        </span>
+        <button *ngIf="hasFilters()" class="clear-filters" (click)="clearAllFilters()">
+          <i class="fas fa-times"></i>
+          Clear Filters
+        </button>
+      </div> -->
+    </div>
+
+    <ng-container *ngIf="getDisplayedBookings().length > 0; else emptyState">
+      <!-- Bookings Grid -->
+      <div class="bookings-grid">
+        <div *ngFor="let booking of getDisplayedBookings()" class="booking-card">
+
+          <!-- Card Header -->
+          <div class="card-header">
+            <div class="booking-info">
+              <span class="booking-id">#{{ booking.bookingID }}</span>
+              <span class="room-number">Room {{ booking.roomId }}</span>
+            </div>
+            <div class="status-indicator">
+              <span class="status-badge" [ngClass]="booking.status.toLowerCase()">
+                <i class="fas" [ngClass]="{
+                  'fa-check-circle': booking.status.toUpperCase() === 'BOOKED',
+                  'fa-clock': booking.status.toUpperCase() === 'PENDING',
+                  'fa-times-circle': booking.status.toUpperCase() === 'CANCELLED'
+                }"></i>
+                {{ booking.status }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Card Content -->
+          <div class="card-content">
+            <div class="dates-section">
+              <div class="date-block">
+                <label>Check-in</label>
+                <div class="date-info">
+                  <span class="date">{{ booking.checkInDate | date:'MMM d' }}</span>
+                  <span class="year">{{ booking.checkInDate | date:'yyyy' }}</span>
+                </div>
+              </div>
+
+              <div class="duration-line">
+                <div class="line"></div>
+                <span class="nights">{{ calculateNights(booking.checkInDate, booking.checkOutDate) }} night<span *ngIf="calculateNights(booking.checkInDate, booking.checkOutDate) > 1">s</span></span>
+              </div>
+
+              <div class="date-block">
+                <label>Check-out</label>
+                <div class="date-info">
+                  <span class="date">{{ booking.checkOutDate | date:'MMM d' }}</span>
+                  <span class="year">{{ booking.checkOutDate | date:'yyyy' }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Actions -->
+          <div class="card-actions">
+            <!-- Review Button -->
+            <button
+              *ngIf="isEligibleForReview(booking.checkOutDate) && booking.status.toUpperCase() === 'BOOKED'"
+              class="btn btn-outline"
+              (click)="openReviewModal(booking.bookingID)">
+              <i class="fas fa-star"></i>
+              Review
+            </button>
+
+            <!-- Pay Now Button -->
+            <button
+              *ngIf="isPendingBooking(booking.checkInDate, booking.status)"
+              class="btn btn-primary"
+              (click)="payNow(booking)">
+              <i class="fas fa-credit-card"></i>
+              Pay Now
+            </button>
+
+            <!-- Details Button -->
+            <button
+              class="btn btn-secondary"
+              (click)="paymentNavigator(booking)">
+              <i class="fas fa-info-circle"></i>
+              Details
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination-section" *ngIf="totalPages > 1">
+        <div class="pagination-info">
+          <span>Page {{ currentPage }} of {{ totalPages }}</span>
+        </div>
+
+        <div class="pagination-controls">
+          <button
+            class="page-btn"
+            [disabled]="currentPage === 1"
+            (click)="goToPage(currentPage - 1)">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+
+          <button
+            *ngFor="let page of getVisiblePages()"
+            class="page-btn"
+            [ngClass]="{'active': page === currentPage}"
+            (click)="goToPage(page)">
+            {{ page }}
+          </button>
+
+          <button
+            class="page-btn"
+            [disabled]="currentPage === totalPages"
+            (click)="goToPage(currentPage + 1)">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+        </div>
+
+        <div class="page-size-selector">
+          <select [(ngModel)]="pageSize" (change)="onPageSizeChange()" class="page-size-select">
+            <option value="6">6 per page</option>
+            <option value="12">12 per page</option>
+            <option value="24">24 per page</option>
+          </select>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Empty State -->
+    <ng-template #emptyState>
+      <div class="empty-state">
+        <div class="empty-icon">
+          <i class="fas" [ngClass]="hasFilters() ? 'fa-search' : 'fa-calendar-times'"></i>
+        </div>
+        <h2>{{ hasFilters() ? 'No Results Found' : 'No Bookings Yet' }}</h2>
+        <p>{{ hasFilters() ? 'Try adjusting your search or filters' : 'Start your journey by making your first reservation' }}</p>
+        <button *ngIf="!hasFilters()" class="btn btn-primary" routerLink="/booking">
+          <i class="fas fa-plus"></i>
+          Make Your First Booking
+        </button>
+        <button *ngIf="hasFilters()" class="btn btn-outline" (click)="clearAllFilters()">
+          <i class="fas fa-refresh"></i>
+          Clear All Filters
+        </button>
+      </div>
+    </ng-template>
+  </div>
+</div>
+
+<!-- Review Modal -->
+<div class="modal-overlay" *ngIf="showReviewModal" (click)="closeReviewModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Share Your Experience</h3>
+      <button class="close-btn" (click)="closeReviewModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="rating-section">
+        <label>How was your stay?</label>
+        <div class="star-rating">
+          <div class="stars">
+            <i *ngFor="let star of [1,2,3,4,5]"
+               class="fas fa-star"
+               [class.active]="star <= rating"
+               [class.inactive]="star > rating"
+               (click)="setRating(star)"></i>
+          </div>
+          <span class="rating-text">{{ getRatingText() }}</span>
+        </div>
+
+        <div class="rating-input-section">
+          <label for="ratingInput">Or enter rating (1-5):</label>
+                    <input
+            id="ratingInput"
+            type="number"
+            min="1"
+            max="5"
+            step="1"
+            [(ngModel)]="rating"
+            (blur)="onRatingInputChange()"
+            placeholder="Enter 1-5"
+            class="rating-input">
+        </div>
+      </div>
+
+      <div class="comment-section">
+        <label for="comment">Tell us more about your experience</label>
+        <textarea
+          id="comment"
+          rows="4"
+          [(ngModel)]="comment"
+          placeholder="Share your thoughts about the room, service, amenities..."
+          class="comment-input"></textarea>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-outline" (click)="closeReviewModal()">Cancel</button>
+      <button class="btn btn-primary" (click)="submitReview(rating, comment)">
+        <i class="fas fa-paper-plane"></i>
+        Submit Review
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,290 @@
+<div class="payment-container">
+  <!-- Hero Header -->
+  <div class="payment-header">
+    <div class="header-content">
+      <h1 class="page-title">
+        <i class="fas fa-credit-card"></i>
+        Complete Your Payment
+      </h1>
+      <p class="page-subtitle">Secure and instant booking confirmation</p>
+    </div>
+  </div>
+
+  <div class="content-wrapper">
+    <div class="payment-layout">
+      <!-- Payment Form -->
+      <div class="payment-form-section">
+        <div class="form-card">
+          <div class="form-header">
+            <h2 class="form-title">Payment Details</h2>
+            <p class="form-subtitle">Please complete your payment information</p>
+          </div>
+
+          <form class="payment-form" (submit)="submitPayment(); $event.preventDefault()">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="bookingId" class="form-label">
+                  <i class="fas fa-receipt"></i>
+                  Booking ID
+                </label>
+                <input
+                  id="bookingId"
+                  type="number"
+                  class="form-input"
+                  [(ngModel)]="paymentPayload.bookingId"
+                  name="bookingId"
+                  [disabled]="isFormPrefilled"
+                  placeholder="Enter booking ID"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="inrAmount" class="form-label">
+                  <i class="fas fa-rupee-sign"></i>
+                  Amount in INR (per day)
+                </label>
+                <input
+                  id="inrAmount"
+                  type="number"
+                  class="form-input"
+                  [(ngModel)]="originalINRAmount"
+                  name="inrAmount"
+                  (input)="onINRAmountChange()"
+                  [disabled]="isFormPrefilled"
+                  placeholder="Enter amount"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="currencyType" class="form-label">
+                  <i class="fas fa-globe"></i>
+                  Currency Type
+                </label>
+                <select
+                  id="currencyType"
+                  class="form-select"
+                  [(ngModel)]="selectedCurrency"
+                  name="currencyType"
+                  (change)="onCurrencyChange()"
+                >
+                  <option *ngFor="let currency of currencies" [ngValue]="currency">
+                    {{ currency.code }} ({{ currency.symbol }})
+                  </option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="days" class="form-label">
+                  <i class="fas fa-calendar-days"></i>
+                  Number of Days
+                </label>
+                <input
+                  id="days"
+                  type="number"
+                  min="1"
+                  class="form-input"
+                  [(ngModel)]="days"
+                  name="days"
+                  (input)="onDaysChange()"
+                  placeholder="Enter days"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">
+                  <i class="fas fa-tag"></i>
+                  Base Price per Day ({{ selectedCurrency.symbol }})
+                </label>
+                <input
+                  type="text"
+                  class="form-input readonly"
+                  [value]="convertedOriginalAmount | number:'1.2-2'"
+                  readonly
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">
+                  <i class="fas fa-money-bill-wave"></i>
+                  Final Amount to Pay ({{ selectedCurrency.symbol }})
+                </label>
+                <input
+                  type="text"
+                  class="form-input readonly final-amount"
+                  [value]="cfinalPrice | number:'1.2-2'"
+                  readonly
+                />
+              </div>
+            </div>
+
+            <!-- Loyalty Points Section -->
+            <div class="loyalty-section" *ngIf="loyaltyPoints > 0 || !isLoyaltyServiceAvailable">
+              <h3 class="loyalty-title">
+                <i class="fas fa-star"></i>
+                Loyalty Program
+              </h3>
+
+              <div class="form-group" *ngIf="loyaltyPoints > 0">
+                <label class="form-label">
+                  <i class="fas fa-coins"></i>
+                  Available Loyalty Points
+                </label>
+                <div class="loyalty-display">
+                  <span class="points-value">{{ loyaltyPoints }} pts</span>
+                  <span class="points-currency">
+                    ({{ loyaltyPoints * selectedCurrency.rate | number:'1.2-2' }} {{ selectedCurrency.symbol }})
+                  </span>
+                </div>
+                <div class="loyalty-status" *ngIf="loyaltyPoints >= (originalINRAmount * days)">
+                  <i class="fas fa-check-circle"></i>
+                  <span class="status-text">Your points can cover the full payment!</span>
+                </div>
+              </div>
+
+              <div class="form-group" *ngIf="!isLoyaltyServiceAvailable">
+                <div class="service-unavailable">
+                  <i class="fas fa-exclamation-triangle"></i>
+                  <span>Loyalty service temporarily unavailable</span>
+                </div>
+              </div>
+
+              <div class="checkbox-group">
+                <label class="checkbox-container">
+                  <input
+                    type="checkbox"
+                    [(ngModel)]="paymentPayload.useLoyaltyPoints"
+                    (change)="onLoyaltyUpdate()"
+                    name="useLoyaltyPoints"
+                    [disabled]="!isLoyaltyServiceAvailable"
+                  />
+                  <span class="checkmark"></span>
+                  <span class="checkbox-text">
+                    Use loyalty points for discount
+                    <small *ngIf="!isLoyaltyServiceAvailable" class="unavailable-text">
+                      (Service unavailable)
+                    </small>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Payment Method -->
+            <div class="payment-method-section">
+              <h3 class="section-title">
+                <i class="fas fa-credit-card"></i>
+                Payment Method
+              </h3>
+
+              <div class="form-group">
+                <select
+                  id="paymentMethod"
+                  class="form-select payment-method-select"
+                  [(ngModel)]="paymentPayload.paymentMethod"
+                  name="paymentMethod"
+                >
+                  <option value="CARD">
+                    💳 Credit/Debit Card
+                  </option>
+                  <option value="UPI">
+                    📱 UPI Payment
+                  </option>
+                  <option value="CASH">
+                    💵 Cash Payment
+                  </option>
+                  <option value="CHEQUE">
+                    📝 Cheque Payment
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="submit-button">
+              <i class="fas fa-lock"></i>
+              <span>Complete Secure Payment</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Payment Summary -->
+      <div class="summary-section">
+        <div class="summary-card">
+          <div class="summary-header">
+            <h3 class="summary-title">
+              <i class="fas fa-file-invoice-dollar"></i>
+              Payment Summary
+            </h3>
+          </div>
+
+          <div class="summary-content">
+            <div class="summary-item">
+              <span class="item-label">Base Price (per day)</span>
+              <span class="item-value">
+                {{ selectedCurrency.symbol }} {{ (originalINRAmount * selectedCurrency.rate) | number:'1.2-2' }}
+              </span>
+            </div>
+
+            <div class="summary-item">
+              <span class="item-label">Number of Days</span>
+              <span class="item-value">{{ days }} days</span>
+            </div>
+
+            <div class="summary-item">
+              <span class="item-label">Subtotal</span>
+              <span class="item-value">
+                {{ selectedCurrency.symbol }} {{ (originalINRAmount * days * selectedCurrency.rate) | number:'1.2-2' }}
+              </span>
+            </div>
+
+            <div class="summary-item discount" *ngIf="paymentPayload.useLoyaltyPoints">
+              <span class="item-label">
+                <i class="fas fa-star"></i>
+                Loyalty Discount
+              </span>
+              <span class="item-value discount-value">
+                - {{ selectedCurrency.symbol }} {{ getLoyaltyDiscount() | number:'1.2-2' }}
+              </span>
+            </div>
+
+            <div class="summary-divider"></div>
+
+            <div class="summary-total">
+              <span class="total-label">Total Amount</span>
+              <span class="total-value">
+                {{ cfinalPrice | currency: selectedCurrency.code }}
+              </span>
+            </div>
+
+            <div class="security-notice">
+              <i class="fas fa-shield-alt"></i>
+              <span>Your payment is secured with 256-bit SSL encryption</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast-wrapper" *ngIf="toastMessage">
+  <div class="toast" [ngClass]="'toast-' + toastType">
+    <i class="toast-icon" [ngClass]="{
+      'fas fa-check-circle': toastType === 'success',
+      'fas fa-exclamation-circle': toastType === 'warning',
+      'fas fa-times-circle': toastType === 'danger',
+      'fas fa-info-circle': toastType === 'info'
+    }"></i>
+    <span>{{ toastMessage }}</span>
+    <button (click)="toastMessage = ''" class="toast-close">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+</div>

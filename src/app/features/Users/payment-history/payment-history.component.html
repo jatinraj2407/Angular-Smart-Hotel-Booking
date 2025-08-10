@@ -1,0 +1,260 @@
+<div class="payment-history-container">
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-icon">
+        <i class="fas fa-credit-card"></i>
+      </div>
+      <div class="header-text">
+        <h1>Payment History</h1>
+        <p>Track all your payment transactions and receipts</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-wrapper">
+    <!-- Filters and Search -->
+    <div class="filters-section" *ngIf="paymentList && paymentList.length > 0">
+      <div class="search-filter">
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input
+            type="text"
+            placeholder="Search by booking ID or amount..."
+            [(ngModel)]="searchTerm"
+            (input)="onSearchChange()"
+            class="search-input">
+        </div>
+
+        <div class="filter-group">
+          <select [(ngModel)]="statusFilter" (change)="onFilterChange()" class="filter-select">
+            <option value="">All Status</option>
+            <option value="SUCCESS">Success</option>
+            <option value="PENDING">Pending</option>
+            <option value="FAILED">Failed</option>
+            <option value="REFUNDED">Refunded</option>
+          </select>
+
+          <select [(ngModel)]="methodFilter" (change)="onFilterChange()" class="filter-select">
+            <option value="">All Methods</option>
+            <option value="CARD">Card</option>
+            <option value="UPI">UPI</option>
+            <option value="WALLET">Wallet</option>
+            <option value="BANK_TRANSFER">Bank Transfer</option>
+          </select>
+
+          <select [(ngModel)]="sortBy" (change)="onSortChange()" class="filter-select">
+            <option value="date-desc">Latest First</option>
+            <option value="date-asc">Oldest First</option>
+            <option value="amount-desc">Amount (High to Low)</option>
+            <option value="amount-asc">Amount (Low to High)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <ng-container *ngIf="getDisplayedPayments().length > 0; else emptyState">
+      <!-- Payment Table with Card Rows -->
+      <div class="payment-table-container">
+        <div class="table-header">
+          <div class="header-row">
+            <div class="header-cell booking-col">Booking</div>
+            <div class="header-cell amount-col">Amount</div>
+            <div class="header-cell method-col">Method</div>
+            <div class="header-cell status-col">Status</div>
+          </div>
+        </div>
+
+        <div class="table-body">
+          <div *ngFor="let payment of getDisplayedPayments()" class="payment-row-card">
+
+            <!-- Booking Column -->
+            <div class="table-cell booking-col">
+              <div class="booking-info">
+                <span class="booking-id">#{{ payment.bookingId }}</span>
+                <span class="transaction-id" *ngIf="payment.transactionId">{{ payment.transactionId }}</span>
+              </div>
+            </div>
+
+            <!-- Amount Column -->
+            <div class="table-cell amount-col">
+              <div class="amount-display">
+                <span class="currency">{{ payment.currency }}</span>
+                <span class="amount">{{ formatAmount(payment.amount) }}</span>
+              </div>
+            </div>
+
+            <!-- Method Column -->
+            <div class="table-cell method-col">
+              <div class="method-info">
+                <i class="fas method-icon" [ngClass]="{
+                  'fa-credit-card': payment.paymentMethod === 'CARD',
+                  'fa-mobile-alt': payment.paymentMethod === 'UPI',
+                  'fa-wallet': payment.paymentMethod === 'WALLET',
+                  'fa-university': payment.paymentMethod === 'BANK_TRANSFER'
+                }"></i>
+                <span class="method-text">{{ getPaymentMethodDisplay(payment.paymentMethod) }}</span>
+              </div>
+            </div>
+
+                        <!-- Status Column -->
+            <div class="table-cell status-col">
+              <span class="status-badge" [ngClass]="payment.status.toLowerCase()">
+                <i class="fas" [ngClass]="{
+                  'fa-check-circle': payment.status === 'SUCCESS',
+                  'fa-clock': payment.status === 'PENDING',
+                  'fa-times-circle': payment.status === 'FAILED',
+                  'fa-undo': payment.status === 'REFUNDED'
+                }"></i>
+                {{ payment.status }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Card View (hidden on desktop) -->
+      <div class="mobile-card-view">
+        <div *ngFor="let payment of getDisplayedPayments()" class="mobile-payment-card">
+          <div class="mobile-card-header">
+            <div class="booking-info">
+              <span class="booking-id">#{{ payment.bookingId }}</span>
+              <span class="status-badge" [ngClass]="payment.status.toLowerCase()">
+                <i class="fas" [ngClass]="{
+                  'fa-check-circle': payment.status === 'SUCCESS',
+                  'fa-clock': payment.status === 'PENDING',
+                  'fa-times-circle': payment.status === 'FAILED',
+                  'fa-undo': payment.status === 'REFUNDED'
+                }"></i>
+                {{ payment.status }}
+              </span>
+            </div>
+          </div>
+
+          <div class="mobile-card-body">
+            <div class="amount-section">
+              <span class="label">Amount</span>
+              <div class="amount-display">
+                <span class="currency">{{ payment.currency }}</span>
+                <span class="amount">{{ formatAmount(payment.amount) }}</span>
+              </div>
+            </div>
+
+            <div class="details-grid">
+              <div class="detail-item">
+                <span class="label">Method</span>
+                <div class="method-info">
+                  <i class="fas" [ngClass]="{
+                    'fa-credit-card': payment.paymentMethod === 'CARD',
+                    'fa-mobile-alt': payment.paymentMethod === 'UPI',
+                    'fa-wallet': payment.paymentMethod === 'WALLET',
+                    'fa-university': payment.paymentMethod === 'BANK_TRANSFER'
+                  }"></i>
+                  <span>{{ getPaymentMethodDisplay(payment.paymentMethod) }}</span>
+                </div>
+              </div>
+
+              <div class="detail-item">
+                <span class="label">Date</span>
+                <span class="value">{{ payment.paymentDate | date:'MMM d, yyyy' }}</span>
+              </div>
+
+              <div class="detail-item" *ngIf="payment.transactionId">
+                <span class="label">Transaction ID</span>
+                <span class="value transaction-id">{{ payment.transactionId }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mobile-card-actions">
+            <button class="btn btn-outline" (click)="downloadReceipt(payment)">
+              <i class="fas fa-download"></i>
+              Receipt
+            </button>
+
+            <button
+              *ngIf="payment.status === 'SUCCESS'"
+              class="btn btn-secondary"
+              (click)="viewDetails(payment)">
+              <i class="fas fa-eye"></i>
+              Details
+            </button>
+
+            <button
+              *ngIf="payment.status === 'FAILED'"
+              class="btn btn-primary"
+              (click)="retryPayment(payment)">
+              <i class="fas fa-redo"></i>
+              Retry
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination-section" *ngIf="totalPages > 1">
+        <div class="pagination-info">
+          <span>Page {{ currentPage }} of {{ totalPages }}</span>
+        </div>
+
+        <div class="pagination-controls">
+          <button
+            class="page-btn"
+            [disabled]="currentPage === 1"
+            (click)="goToPage(currentPage - 1)">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+
+          <button
+            *ngFor="let page of getVisiblePages()"
+            class="page-btn"
+            [ngClass]="{'active': page === currentPage}"
+            (click)="goToPage(page)">
+            {{ page }}
+          </button>
+
+          <button
+            class="page-btn"
+            [disabled]="currentPage === totalPages"
+            (click)="goToPage(currentPage + 1)">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+        </div>
+
+        <div class="page-size-selector">
+          <select [(ngModel)]="pageSize" (change)="onPageSizeChange()" class="page-size-select">
+            <option value="6">6 per page</option>
+            <option value="12">12 per page</option>
+            <option value="24">24 per page</option>
+          </select>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Empty State -->
+    <ng-template #emptyState>
+      <div class="empty-state">
+        <div class="empty-icon">
+          <i class="fas" [ngClass]="hasFilters() ? 'fa-search' : 'fa-credit-card'"></i>
+        </div>
+        <h2>{{ hasFilters() ? 'No Payments Found' : 'No Payment History' }}</h2>
+        <p>{{ hasFilters() ? 'Try adjusting your search or filters' : 'Your payment transactions will appear here once you make bookings' }}</p>
+        <button *ngIf="!hasFilters()" class="btn btn-primary" routerLink="/booking">
+          <i class="fas fa-plus"></i>
+          Make Your First Booking
+        </button>
+        <button *ngIf="hasFilters()" class="btn btn-outline" (click)="clearAllFilters()">
+          <i class="fas fa-refresh"></i>
+          Clear All Filters
+        </button>
+      </div>
+    </ng-template>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast-wrapper" *ngIf="toastMessage">
+  <div class="toast" [ngClass]="'toast-' + toastType">
+    <span>{{ toastMessage }}</span>
+    <button (click)="toastMessage = ''" class="toast-close">×</button>
+  </div>
+</div>

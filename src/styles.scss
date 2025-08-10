@@ -1,0 +1,33 @@
+/* You can add global styles to this file, and also import other style files */
+
+/* Toast Animation for Auth Guards */
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOut {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+/* Unauthorized Toast Styles */
+.unauthorized-toast {
+  animation: slideIn 0.3s ease;
+}
+
+.unauthorized-toast.fadeOut {
+  animation: slideOut 0.3s ease;
+}

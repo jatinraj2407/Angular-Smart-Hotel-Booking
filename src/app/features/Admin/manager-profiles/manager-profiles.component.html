@@ -1,0 +1,149 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="text-dark mb-0">Manager Profiles</h3>
+    <button class="btn btn-primary" (click)="openCreateModal()">
+      <i class="bi bi-person-plus-fill"></i> Create Manager
+    </button>
+  </div>
+
+  <div class="table-responsive shadow-sm">
+    <table class="table table-hover table-bordered align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Contact</th>
+          <th>Role</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let manager of managers">
+          <td>{{ manager.id }}</td>
+          <td>{{ manager.name }}</td>
+          <td>{{ manager.email }}</td>
+          <td>{{ manager.contactNumber }}</td>
+          <td><span class="badge bg-secondary">{{ manager.role }}</span></td>
+          <td class="text-end">
+            <button class="btn btn-sm btn-outline-primary me-2" (click)="openEditModal(manager)">
+              <i class="bi bi-pencil-fill"></i> Edit
+            </button>
+            <button class="btn btn-sm btn-outline-danger" (click)="openDeleteModal(manager)">
+              <i class="bi bi-trash3-fill"></i> Delete
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal fade show" tabindex="-1" style="display: block;" *ngIf="showEditModal">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-light">
+        <h5 class="modal-title">Edit Manager</h5>
+        <button type="button" class="btn-close" (click)="closeModals()"></button>
+      </div>
+      <div class="modal-body">
+        <input class="form-control mb-2" [(ngModel)]="selectedManager.name" placeholder="Name" />
+        <input class="form-control mb-2" [(ngModel)]="selectedManager.email" placeholder="Email" />
+        <input class="form-control mb-2" [(ngModel)]="selectedManager.contactNumber" placeholder="Contact Number" />
+        <select class="form-select mb-2" [(ngModel)]="selectedManager.role">
+          <option value="ADMIN">ADMIN</option>
+          <option value="MANAGER">MANAGER</option>
+          <option value="GUEST">GUEST</option>
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeModals()">Cancel</button>
+        <button class="btn btn-primary" (click)="confirmEdit()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade show" tabindex="-1" style="display: block;" *ngIf="showDeleteModal">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-danger">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title">Delete Manager</h5>
+        <button type="button" class="btn-close btn-close-white" (click)="closeModals()"></button>
+      </div>
+      <div class="modal-body">
+        Are you sure you want to delete <strong>{{ selectedManager.name }}</strong>?
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeModals()">Cancel</button>
+        <button class="btn btn-danger" (click)="confirmDelete()">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade show" tabindex="-1" style="display: block;" *ngIf="showCreateModal">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title">
+          <i class="bi bi-person-plus-fill me-2"></i> Create New Manager
+        </h5>
+        <button type="button" class="btn-close btn-close-white" (click)="closeModals()"></button>
+      </div>
+
+      <div class="modal-body">
+        <form class="row g-3">
+          <div class="col-md-6">
+            <label for="name" class="form-label">Full Name</label>
+            <input id="name" type="text" class="form-control" [(ngModel)]="newManager.name" name="name" />
+          </div>
+
+          <div class="col-md-6">
+            <label for="email" class="form-label">Email Address</label>
+            <input id="email" type="email" class="form-control" [(ngModel)]="newManager.email" name="email" />
+          </div>
+
+          <div class="col-md-6">
+            <label for="password" class="form-label">Password</label>
+            <input id="password" type="password" class="form-control" [(ngModel)]="newManager.password" name="password" />
+          </div>
+
+          <div class="col-md-6">
+            <label for="contact" class="form-label">Contact Number</label>
+            <input id="contact" type="text" class="form-control" [(ngModel)]="newManager.contactNumber" name="contact" />
+          </div>
+
+          <div class="col-md-12">
+            <label for="role" class="form-label">Role</label>
+            <select id="role" class="form-select" [(ngModel)]="newManager.role" name="role">
+              <option value="MANAGER">Manager</option>
+              <option value="ADMIN">Admin</option>
+              <option value="GUEST">Guest</option>
+            </select>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer bg-light">
+        <button class="btn btn-outline-secondary" (click)="closeModals()">Cancel</button>
+        <button class="btn btn-success px-4" (click)="confirmCreate()">
+          <i class="bi bi-check-circle-fill me-1"></i> Create Manager
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1200">
+  <div
+    *ngIf="toastMessage"
+    class="toast align-items-center text-bg-{{ toastType }} border-0 show"
+    role="alert"
+  >
+    <div class="d-flex">
+      <div class="toast-body">{{ toastMessage }}</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" (click)="toastMessage = ''"></button>
+    </div>
+  </div>
+</div>

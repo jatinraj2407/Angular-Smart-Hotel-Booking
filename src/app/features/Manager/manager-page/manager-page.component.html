@@ -1,0 +1,101 @@
+<div class="booking-history-wrapper w-100 py-5 px-3 px-md-5">
+  <h1>Welcome !</h1>
+    <br>
+  <div class="card mb-4 border-0 shadow-sm rounded-4 mx-auto" style="max-width: 1200px;">
+    <div class="card-body">
+      <h5 class="fw-bold text-dark mb-3">
+        <i class="bi bi-funnel-fill me-2"></i> Filter Bookings
+      </h5>
+
+      <div class="row g-3 align-items-end">
+        <div class="col-md-3">
+          <label for="roomTypeFilter" class="form-label">Room Type</label>
+          <select id="roomTypeFilter" class="form-select" [(ngModel)]="roomTypeFilter">
+            <option value="">All</option>
+            <option value="Single">Single</option>
+            <option value="Double">Double</option>
+            <option value="Suite">Suite</option>
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <label for="checkInFilter" class="form-label">Check-In Date</label>
+          <input type="date" id="checkInFilter" class="form-control" [(ngModel)]="checkInFilter">
+        </div>
+
+        <div class="col-md-3">
+          <label for="checkOutFilter" class="form-label">Check-Out Date</label>
+          <input type="date" id="checkOutFilter" class="form-control" [(ngModel)]="checkOutFilter">
+        </div>
+
+        <div class="col-md-3">
+          <label for="statusFilter" class="form-label">Booking Status</label>
+          <select id="statusFilter" class="form-select" [(ngModel)]="statusFilter">
+            <option value="">All</option>
+            <option value="BOOKED">Booked</option>
+            <option value="PENDING">Pending</option>
+            <option value="CANCELLED">Cancelled</option>
+          </select>
+        </div>
+        <div class="col-md-12 text-end">
+          <button class="btn btn-primary mt-3" (click)="applyFilters()">
+            <i class="bi bi-search me-1"></i> Search
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+    <div class="card booking-table-card border-0 shadow-lg rounded-4 mx-auto" style="max-width: 1200px;">
+      <div class="card-body">
+        <h3 class="text-dark fw-bold mb-4">
+          <i class="bi bi-calendar2-week me-2"></i> Your Booking History
+        </h3>
+        <hr />
+
+        <ng-container *ngIf="filteredBookings.length > 0; else emptyState">
+          <div class="table-responsive">
+            <table class="table booking-table align-middle mb-0">
+              <thead class="table-header table-light">
+                <tr>
+                  <th>#</th>
+                  <th>Booking ID</th>
+                  <th>Hotel</th>
+                  <th>Room Type</th>
+                  <th>Check-In</th>
+                  <th>Check-Out</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let booking of filteredBookings; let i = index">
+                  <td>{{ i + 1 }}</td>
+                  <td>{{ booking.bookingID }}</td>
+                  <td>{{ booking.hotelName }}</td>
+                  <td>{{ booking.roomType || ('Room ' + booking.roomId) }}</td>
+                  <td>{{ booking.checkInDate | date: 'mediumDate' }}</td>
+                  <td>{{ booking.checkOutDate | date: 'mediumDate' }}</td>
+                  <td>
+                    <span class="status-badge"
+                      [ngClass]="{
+                        'text-success fw-bold': booking.status === 'BOOKED',
+                        'text-danger fw-bold': booking.status === 'CANCELLED',
+                        'text-warning fw-bold': booking.status === 'PENDING'
+                      }">{{ booking.status }}</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </ng-container>
+
+        <ng-template #emptyState>
+          <div class="text-center text-muted pt-5">
+            <i class="bi bi-calendar-x fs-3"></i>
+            <p class="mt-3 fs-6">No bookings found for your hotels.<br />Relax or attract more guests 🏨🚀</p>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+  </div>

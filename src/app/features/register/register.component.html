@@ -1,0 +1,53 @@
+<div class="register-page d-flex justify-content-center align-items-center"
+     style="min-height: calc(100vh - 56px); padding: 2rem; box-sizing: border-box; background-color: #f8f9fa;">
+
+  <div class="card shadow rounded overflow-hidden w-100" style="max-width: 700px; max-height: 450px;">
+    <div class="row g-0" style="min-height: 400px;">
+
+      <div class="col-md-6 overflow-hidden">
+        <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?q=80&w=900&auto=format&fit=crop&ixlib=rb-4.1.0"
+             alt="Register Image"
+             class="img-fluid h-100 w-100"
+             style="object-fit: cover;" />
+      </div>
+
+      <div class="col-md-6 bg-white d-flex align-items-center p-4">
+        <form class="w-100" style="max-width: 350px; margin: auto;">
+          <h4 class="mb-2">Create Your Account</h4>
+          <p class="text-muted">Register to Smart Booking</p>
+
+          <div class="">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-control form-control-sm" [(ngModel)]="user.name" name="name" required />
+          </div>
+
+          <div class="">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-control form-control-sm" [(ngModel)]="user.email" name="email" required />
+          </div>
+
+          <div class="">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-control form-control-sm" [(ngModel)]="user.password" name="password" required />
+          </div>
+
+          <div class="">
+            <label class="form-label">Contact Number</label>
+            <input type="text" class="form-control form-control-sm" [(ngModel)]="user.contactNumber" name="contact" required />
+          </div>
+          <br>
+          <button type="button" class="btn btn-dark btn-sm w-100" (click)="confirmCreate()">
+            <i class="bi bi-person-plus-fill me-1"></i> Register
+          </button>
+
+          <p class="text-muted mt-3 mb-0" style="font-size: 0.85rem;">
+            Already have an account?
+            <a [routerLink]="['/login']" class="text-decoration-none">Login</a>
+          </p>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+

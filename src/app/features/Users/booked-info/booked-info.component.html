@@ -1,0 +1,135 @@
+<div class="booking-container">
+  <div *ngIf="bookingInfo; else noBooking" class="booking-confirmation">
+
+    <!-- Header -->
+    <div class="confirmation-header">
+      <div class="hotel-logo" [ngClass]="bookingInfo.status.toLowerCase()">
+        <i class="fas" [ngClass]="{
+          'fa-check-circle': bookingInfo.status.toUpperCase() === 'BOOKED',
+          'fa-clock': bookingInfo.status.toUpperCase() === 'PENDING',
+          'fa-times-circle': bookingInfo.status.toUpperCase() === 'CANCELLED'
+        }"></i>
+      </div>
+      <h1>{{ getStatusTitle() }}</h1>
+      <p class="confirmation-number">{{ getStatusSubtitle() }} #{{ bookingInfo.bookingID }}</p>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <div class="status-item">
+        <span class="status-dot" [ngClass]="bookingInfo.status.toLowerCase()"></span>
+        <span class="status-text">{{ bookingInfo.status }}</span>
+      </div>
+      <div class="divider"></div>
+      <div class="payment-status">
+        <span class="payment-text">Payment ID: {{ bookingInfo.paymentID }}</span>
+      </div>
+    </div>
+
+    <!-- Booking Details -->
+    <div class="booking-details">
+
+      <!-- Guest & Room Info -->
+      <div class="detail-row">
+        <div class="detail-item">
+          <label>Guest ID</label>
+          <span class="value">{{ bookingInfo.userID }}</span>
+        </div>
+        <div class="detail-item">
+          <label>Room</label>
+          <span class="value">{{ bookingInfo.roomId }}</span>
+        </div>
+      </div>
+
+      <!-- Dates -->
+      <div class="date-section">
+        <div class="date-block">
+          <label>Check-in</label>
+          <div class="date-info">
+            <span class="date">{{ bookingInfo.checkInDate | date:'MMM d' }}</span>
+            <span class="year">{{ bookingInfo.checkInDate | date:'yyyy' }}</span>
+          </div>
+          <span class="time">3:00 PM</span>
+        </div>
+
+        <div class="stay-duration">
+          <div class="duration-line"></div>
+          <span class="nights">{{ calculateNights() }} night<span *ngIf="calculateNights() > 1">s</span></span>
+        </div>
+
+        <div class="date-block">
+          <label>Check-out</label>
+          <div class="date-info">
+            <span class="date">{{ bookingInfo.checkOutDate | date:'MMM d' }}</span>
+            <span class="year">{{ bookingInfo.checkOutDate | date:'yyyy' }}</span>
+          </div>
+          <span class="time">11:00 AM</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <button class="btn btn-outline" (click)="downloadReceipt()">
+        <i class="fas fa-download"></i>
+        Download Receipt
+      </button>
+
+      <!-- Conditional buttons based on status -->
+      <button
+        *ngIf="canCancelBooking()"
+        class="btn btn-secondary"
+        (click)="cancelBooking(bookingInfo.bookingID)">
+        Cancel Booking
+      </button>
+
+      <button
+        *ngIf="!isCancelledBooking()"
+        class="btn btn-primary">
+        Contact Concierge
+      </button>
+
+      <!-- For cancelled bookings -->
+      <button
+        *ngIf="isCancelledBooking()"
+        class="btn btn-primary"
+        routerLink="/booking">
+        <i class="fas fa-plus"></i>
+        Book Again
+      </button>
+    </div>
+
+    <!-- Hotel Policies -->
+    <div class="policies">
+      <h3>Important Information</h3>
+      <ul>
+        <li>Valid photo ID required at check-in</li>
+        <li>Cancellation policy: 24 hours prior to arrival</li>
+        <li>Concierge services available 24/7</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- No Booking State -->
+  <ng-template #noBooking>
+    <div class="no-booking">
+      <div class="empty-state">
+        <i class="fas fa-search"></i>
+        <h2>No Reservation Found</h2>
+        <p>Please check your confirmation number or contact our concierge.</p>
+        <button class="btn btn-primary" routerLink="/booking">
+          Make Reservation
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</div>
+
+<!-- Minimal Toast -->
+<div class="toast-wrapper" *ngIf="toastMessage">
+  <div class="toast" [ngClass]="'toast-' + toastType">
+    <span>{{ toastMessage }}</span>
+    <button (click)="toastMessage = ''" class="toast-close">×</button>
+  </div>
+</div>

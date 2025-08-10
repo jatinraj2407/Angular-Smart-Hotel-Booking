@@ -1,0 +1,59 @@
+<div class="add-hotels-container">
+  <div *ngIf="toastMessage" class="toast-message" [ngClass]="toastType">
+    {{ toastMessage }}
+  </div>
+
+  <div class="header-bar">
+    <h1>Hotel Listings</h1>
+    <div class="header-actions">
+      <input
+        type="text"
+        placeholder="Search hotels..."
+        [(ngModel)]="searchTerm"
+        class="search-input"
+        aria-label="Search Hotels"
+      />
+      <button class="btn btn-secondary" (click)="openSidebar()">Add New Hotel</button>
+    </div>
+  </div>
+
+  <div class="sidebar-form" [class.active]="showSidebar">
+    <div class="form-header">
+      <h5>{{ editingHotelID ? 'Edit Hotel' : 'Add Hotel' }}</h5>
+      <button class="btn-close" (click)="closeSidebar()" aria-label="Close Sidebar">&times;</button>
+    </div>
+
+    <form (ngSubmit)="addHotel()" #hotelForm="ngForm">
+      <input type="text" placeholder="Name" [(ngModel)]="newHotel.name" name="name" required />
+      <input type="text" placeholder="Location" [(ngModel)]="newHotel.location" name="location" required />
+      <input type="text" placeholder="Amenities" [(ngModel)]="newHotel.amenities" name="amenities" required />
+      <input type="number" step="0.1" placeholder="Rating" [(ngModel)]="newHotel.rating" name="rating" required />
+      <button type="submit" class="btn btn-success mt-3">
+        {{ editingHotelID ? 'Update Hotel' : 'Save Hotel' }}
+      </button>
+    </form>
+  </div>
+
+  <div class="hotel-grid">
+    <div class="hotel-card" *ngFor="let hotel of filteredHotels()">
+      <img
+        [src]="hotel.imageUrl || 'https://via.placeholder.com/400x200?text=No+Image'"
+        alt="{{ hotel.name }}"
+        class="hotel-image"
+      />
+      <div class="hotel-info">
+        <h4>{{ hotel.name }}</h4>
+        <p><strong>Location:</strong> {{ hotel.location }}</p>
+        <p><strong>Manager ID:</strong> {{ hotel.managerID }}</p>
+        <p><strong>Amenities:</strong> {{ hotel.amenities }}</p>
+        <p><strong>Rating:</strong> {{ hotel.rating }} ⭐</p>
+        <p><strong>Hotel ID:</strong> {{ hotel.hotelID }}</p>
+      </div>
+
+      <div class="card-actions" *ngIf="hotel.managerID === currentManagerID">
+        <button class="btn btn-outline-primary btn-sm" (click)="editHotel(hotel)">Edit</button>
+        <button class="btn btn-outline-danger btn-sm" (click)="deleteHotel(hotel.hotelID)">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>

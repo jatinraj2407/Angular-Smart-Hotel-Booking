@@ -1,0 +1,296 @@
+<div class="booking-container">
+  <!-- Hero Header -->
+  <div class="hero-section">
+    <div class="hero-content">
+      <h1 class="hero-title">Find Your Perfect Stay</h1>
+      <p class="hero-subtitle">Discover luxury hotels and create unforgettable experiences</p>
+    </div>
+  </div>
+
+  <div class="content-wrapper">
+    <!-- Search Form -->
+    <div *ngIf="!selectedHotel" class="search-section">
+      <div class="search-card">
+        <h2 class="search-title">Plan Your Journey</h2>
+        <div class="search-form">
+          <div class="form-group">
+            <label class="form-label">
+              <i class="fas fa-map-marker-alt"></i>
+              Location
+            </label>
+            <input class="form-input" [(ngModel)]="location" placeholder="Enter destination" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">
+              <i class="fas fa-bed"></i>
+              Room Type
+            </label>
+            <select class="form-select" [(ngModel)]="roomType">
+              <option value="">Any Room</option>
+              <option>Single</option>
+              <option>Double</option>
+              <option>Suite</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">
+              <i class="fas fa-calendar-alt"></i>
+              Check-In
+            </label>
+            <input type="date" class="form-input" [(ngModel)]="checkInDate" [min]="today" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">
+              <i class="fas fa-calendar-alt"></i>
+              Check-Out
+            </label>
+            <input type="date" class="form-input" [(ngModel)]="checkOutDate" [min]="checkInDate" />
+          </div>
+        </div>
+
+        <div class="search-actions">
+          <button class="btn btn-primary search-btn" (click)="applyFilters()">
+            <i class="fas fa-search"></i>
+            Search Hotels
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hotels Grid -->
+    <div class="hotels-section" *ngIf="filteredHotels.length > 0 && !selectedHotel">
+      <div class="section-header">
+        <h2 class="section-title">Available Hotels</h2>
+        <p class="section-subtitle">{{ filteredHotels.length }} properties found</p>
+      </div>
+
+      <div class="hotels-grid">
+        <div class="hotel-card" *ngFor="let hotel of filteredHotels" (click)="viewRooms(hotel)">
+          <div class="hotel-image">
+            <img [src]="hotel.image" alt="{{ hotel.name }}" />
+            <div class="hotel-rating">
+              <i class="fas fa-star"></i>
+              <span>{{ hotel.rating }}</span>
+            </div>
+          </div>
+
+          <div class="hotel-content">
+            <h3 class="hotel-name">{{ hotel.name }}</h3>
+            <p class="hotel-location">
+              <i class="fas fa-map-marker-alt"></i>
+              {{ hotel.location }}
+            </p>
+            <p class="hotel-amenities">{{ hotel.amenities }}</p>
+
+            <div class="hotel-actions">
+              <button class="btn btn-outline">View Details</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hotel Details -->
+    <div *ngIf="selectedHotel" class="hotel-details">
+      <!-- Back Button -->
+      <div class="navigation">
+        <button class="back-btn" (click)="selectedHotel = null">
+          <i class="fas fa-arrow-left"></i>
+          Back to Hotels
+        </button>
+      </div>
+
+      <!-- Hotel Header -->
+      <div class="hotel-header">
+        <div class="hotel-info">
+          <h1 class="hotel-title">{{ selectedHotel.name }}</h1>
+          <p class="hotel-location">
+            <i class="fas fa-map-marker-alt"></i>
+            {{ selectedHotel.location }}
+          </p>
+          <a class="map-link">
+            <i class="fas fa-map"></i>
+            View on Map
+          </a>
+        </div>
+      </div>
+
+      <!-- Hotel Gallery & Booking -->
+      <div class="hotel-showcase">
+        <div class="gallery-section">
+          <div class="image-gallery">
+            <div class="main-image">
+              <img [src]="selectedHotel.images[0]" class="featured-image" (click)="openModal(0)" alt="Main Hotel Image" />
+            </div>
+            <div class="thumbnail-grid">
+              <img *ngFor="let img of selectedHotel.images.slice(1, 4); let i = index"
+                   [src]="img"
+                   class="thumbnail-image"
+                   alt="Hotel Image {{ i + 1 }}"
+                   (click)="openModal(i + 1)" />
+            </div>
+          </div>
+        </div>
+
+        <div class="booking-section">
+          <div class="booking-card">
+            <h3 class="booking-title">Reserve Your Stay</h3>
+
+            <div class="date-inputs">
+              <div class="date-group">
+                <label class="date-label">Check-In</label>
+                <input type="date" class="date-input" [(ngModel)]="hotelCheckInDate" [min]="today" />
+              </div>
+
+              <div class="date-group">
+                <label class="date-label">Check-Out</label>
+                <input type="date" class="date-input" [(ngModel)]="hotelCheckOutDate" [min]="hotelCheckInDate|| today" />
+              </div>
+            </div>
+
+            <button class="btn btn-primary booking-btn" (click)="filterHotelRooms()">
+              Check Availability
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hotel Description & Features -->
+      <div class="hotel-description">
+        <div class="description-card">
+          <h3 class="description-title">About {{ selectedHotel.name }}</h3>
+          <p class="description-text">
+            Welcome to {{ selectedHotel.name }} where every corner invites luxury and relaxation in
+            {{ selectedHotel.location }}! ✨ Whether you're seeking rejuvenation at our world-class spa,
+            enjoying vibrant nightlife, savoring exquisite cuisine, or simply unwinding in our beautifully
+            landscaped gardens, we offer an unparalleled experience tailored to your desires.
+          </p>
+        </div>
+
+        <div class="features-section">
+          <div class="highlights-card">
+            <h4 class="features-title">
+              <i class="fas fa-star"></i>
+              Hotel Highlights
+            </h4>
+            <div class="features-grid">
+              <div class="feature-item">
+                <i class="fas fa-wifi"></i>
+                <span>Free Wi-Fi</span>
+              </div>
+              <div class="feature-item">
+                <i class="fas fa-swimming-pool"></i>
+                <span>Swimming Pool</span>
+              </div>
+              <div class="feature-item">
+                <i class="fas fa-utensils"></i>
+                <span>Restaurant & Bar</span>
+              </div>
+              <div class="feature-item">
+                <i class="fas fa-paw"></i>
+                <span>Pet Friendly</span>
+              </div>
+              <div class="feature-item">
+                <i class="fas fa-shuttle-van"></i>
+                <span>Shuttle Service</span>
+              </div>
+              <div class="feature-item">
+                <i class="fas fa-broom"></i>
+                <span>Daily Housekeeping</span>
+              </div>
+              <div class="feature-item">
+                <i class="fas fa-spa"></i>
+                <span>Spa & Wellness</span>
+              </div>
+              <div class="feature-item">
+                <i class="fas fa-gamepad"></i>
+                <span>Game Room</span>
+              </div>
+              <div class="feature-item">
+                <i class="fas fa-mountain"></i>
+                <span>Scenic Views</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="reviews-card">
+            <h4 class="reviews-title">
+              <i class="fas fa-comments"></i>
+              Guest Reviews
+            </h4>
+            <div class="reviews-list">
+              <div *ngFor="let review of selectedHotel.reviews" class="review-item">
+                <div class="review-header">
+                  <span class="reviewer-name">{{ review.name }}</span>
+                  <div class="review-rating">
+                    <i class="fas fa-star" *ngFor="let star of [1,2,3,4,5]"
+                       [ngClass]="star <= review.rating ? 'active' : 'inactive'"></i>
+                  </div>
+                </div>
+                <p class="review-comment">{{ review.comment }}</p>
+                <span class="review-date">{{ review.date }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Available Rooms -->
+      <div class="rooms-section">
+        <div class="section-header">
+          <h3 class="section-title">Available Rooms</h3>
+          <p class="section-subtitle">Choose from our premium accommodations</p>
+        </div>
+
+        <div class="rooms-grid">
+          <div class="room-card" *ngFor="let room of availableRooms">
+            <div class="room-content">
+              <h4 class="room-type">{{ room.type }} Room</h4>
+              <p class="room-features">
+                <i class="fas fa-list"></i>
+                {{ room.features }}
+              </p>
+              <div class="room-price">
+                <span class="price-label">Per Night</span>
+                <span class="price-amount">₹{{ room.price }}</span>
+              </div>
+
+              <button class="btn btn-primary room-book-btn" (click)="bookRoom(room.roomID)">
+                <i class="fas fa-calendar-check"></i>
+                Book Now
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Image Modal -->
+<div *ngIf="modalVisible" class="image-modal" (click)="handleModalClick($event)"
+     (touchstart)="handleTouchStart($event)" (touchend)="handleTouchEnd($event)">
+  <div class="modal-content">
+    <button class="modal-close" (click)="modalVisible = false">
+      <i class="fas fa-times"></i>
+    </button>
+    <button class="nav-arrow nav-left" (click)="prevImage()">
+      <i class="fas fa-chevron-left"></i>
+    </button>
+    <img [src]="selectedHotel?.images[currentIndex]" class="modal-image" alt="Hotel Image" />
+    <button class="nav-arrow nav-right" (click)="nextImage()">
+      <i class="fas fa-chevron-right"></i>
+    </button>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast-wrapper" *ngIf="toastMessage">
+  <div class="toast" [ngClass]="'toast-' + toastType">
+    <span>{{ toastMessage }}</span>
+    <button (click)="toastMessage = ''" class="toast-close">×</button>
+  </div>
+</div>

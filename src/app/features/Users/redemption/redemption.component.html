@@ -1,0 +1,46 @@
+<div class="redemption-container container my-4">
+  <div class="card border-0 shadow-lg rounded-4">
+    <div class="card-body py-4">
+      <h4 class="mb-4 text-center text-gradient fw-bold">
+        <i class="bi bi-arrow-repeat me-2"></i> Redemption History
+      </h4>
+
+      <div *ngIf="redemptionData && redemptionData.length > 0; else noRedemptions" class="table-responsive">
+        <table class="table table-bordered table-hover align-middle text-center">
+          <thead class="table-primary text-dark">
+            <tr>
+               <th>#</th>
+              <th scope="col">Booking ID</th>
+              <th scope="col">Points Used</th>
+              <th scope="col">Discount (₹)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let redemption of redemptionData;let i=index;">
+               <td>{{i+1}}</td>
+              <td>{{ redemption.bookingID }}</td>
+              <td>
+                <span class="">
+                  {{ redemption.pointsUsed }} pts
+                </span>
+              </td>
+              <td>
+                <span class="text-success fw-semibold">
+                  ₹{{ redemption.discountAmount }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ng-template #noRedemptions>
+        <div class="text-center text-muted pt-3">
+          <i class="bi bi-emoji-frown fs-3"></i>
+          <p class="mt-2">You haven’t redeemed anything yet. Time to turn points into perks! 🎁</p>
+        </div>
+      </ng-template>
+
+    </div>
+  </div>
+</div>
